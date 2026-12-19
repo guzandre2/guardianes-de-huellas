@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardianes de Huellas</title>
+<style>
+:root{--ink:#243447;--muted:#617080;--cream:#fff8e9;--gold:#f2bd50;--blue:#eaf3fb;--green:#e6f5e9;--red:#fff0ed;--line:#e7dfd1;--purple:#7150a5}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff8e9,#eef6f2);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:#fff;border-bottom:4px solid var(--gold);padding:14px max(16px,calc((100% - 880px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:800}
+main{max-width:880px;margin:28px auto;padding:0 16px}.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:0 12px 34px #26364a12}
+.center{text-align:center}.hero-emoji{font-size:clamp(2.7rem,8vw,4.5rem);margin-bottom:8px}.eyebrow{display:inline-block;background:#fff0c7;padding:7px 14px;border-radius:30px;font-size:.86rem;font-weight:850;letter-spacing:.03em}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.08;margin:16px 0 10px}h2{font-size:clamp(1.35rem,3vw,1.8rem);margin:8px 0}h3{margin:8px 0}p{line-height:1.55;color:var(--muted)}
+input[type=text]{width:min(100%,420px);padding:13px 14px;border:2px solid #d7dfe8;border-radius:12px;font:inherit;font-size:1rem;margin:8px 0}
+button{font:inherit;font-weight:800;border:0;border-radius:13px;padding:12px 17px;cursor:pointer;background:var(--gold);color:var(--ink);transition:transform .12s,box-shadow .12s,border-color .12s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 14px #26364a18}
+button:focus-visible,input:focus-visible{outline:3px solid #2874bd;outline-offset:3px}
+button:disabled{opacity:.48;cursor:not-allowed}.primary{background:var(--purple);color:white}.secondary{background:#edf1f5}.success{background:#e3f3e7}.danger{background:#fff0ed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.choice{min-height:120px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#fff;border:2px solid var(--line);padding:14px;text-align:center}
+.choice .emoji{font-size:2.25rem;line-height:1}.choice.selected{border-color:#397db6;background:#edf6ff;box-shadow:0 0 0 2px #397db622}
+.choice.correct,.option.correct{border:2px solid #29965b!important;background:#dff3e5!important;color:#185c35!important;box-shadow:0 0 0 2px #29965b22}
+.choice.incorrect,.option.incorrect{border:2px solid #c75b50!important;background:#ffebe8!important;color:#8c3029!important}
+button.correct:disabled,button.incorrect:disabled{opacity:1!important;filter:none!important}
+.bar{height:10px;background:#edf0f2;border-radius:20px;overflow:hidden;margin:14px 0 22px}.bar span{display:block;height:100%;background:#62ae7b;width:0;transition:width .2s}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.pill{display:inline-block;padding:7px 12px;border-radius:30px;background:#fff0c7;font-weight:800;font-size:.9rem}
+.feedback{padding:14px 16px;border-radius:13px;background:var(--blue);margin:16px 0;font-weight:650;color:var(--ink)}.feedback.good{background:var(--green)}.feedback.bad{background:var(--red)}
+.scenario{background:#f5f8fb;border:1px solid #e5ebf1;border-radius:16px;padding:18px;margin:18px 0}
+.option{width:100%;display:block;text-align:left;background:#fff;border:2px solid #e3e8ed;margin:9px 0;line-height:1.35}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.name-error{color:#a33;font-weight:700}.badge-preview{max-width:520px;margin:22px auto;padding:24px 18px;border:4px solid #e6b84e;border-radius:24px;background:linear-gradient(135deg,#fff9e8,#edf6ff)}
+.badge-preview .medal{font-size:3.2rem}.badge-preview .name{font-size:1.6rem;font-weight:900;color:#245b78;overflow-wrap:anywhere}
+.hidden{display:none!important}footer{text-align:center;color:#788491;font-size:.82rem;margin:24px 0}
+@media(max-width:520px){main{margin:14px auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.choice{min-height:112px;padding:10px}.actions button{flex:1}}
+</style></head>
+<body>
+<header><span>🐾 Guardianes de Huellas</span><span id="score">⭐ 0 puntos</span></header>
+<main>
+<section id="welcome" class="card center">
+ <div class="hero-emoji">🐶 🐱 🐾</div><span class="eyebrow">MISIÓN: CUIDADO RESPONSABLE</span>
+ <h1>¡Conviértete en guardián responsable!</h1>
+ <p>Completa cuatro retos para aprender a cuidar, respetar y proteger a los animales de compañía. Al finalizar recibirás una insignia con tu nombre.</p>
+ <label for="playerName"><b>Escribe tu nombre para comenzar:</b></label><br>
+ <input id="playerName" type="text" maxlength="40" placeholder="Tu nombre" autocomplete="given-name">
+ <p><b>Juega a tu ritmo:</b> no hay límite de tiempo.</p>
+ <button class="primary" onclick="start()">Comenzar misión →</button>
+ <p id="nameError" class="name-error hidden" role="alert">Escribe tu nombre antes de comenzar.</p>
+</section>
+
+<section id="game" class="card hidden">
+ <div class="topline"><span class="pill" id="stageLabel">Reto 1 de 4</span><span id="progress">0 de 4 retos completados</span></div>
+ <div class="bar"><span id="fill"></span></div>
+ <div id="challenge"></div>
+ <div id="feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+ <div class="actions"><button class="secondary" onclick="hint()">💡 Pista</button><button id="next" class="primary" disabled onclick="next()">Continuar →</button></div>
+</section>
+
+<section id="finish" class="card center hidden">
+ <div class="hero-emoji">🎉 🐾 🏅</div><h1>¡Misión cumplida!</h1><h2 id="finalPoints"></h2>
+ <p id="congrats"></p><p>Esta es tu insignia de Guardián o Guardiana de Huellas:</p>
+ <div id="badge" class="badge-preview">
+  <div class="medal">🐾 🏅 🐾</div><span class="eyebrow">GUARDIÁN/A DE HUELLAS</span>
+  <h2>Tenencia responsable</h2><div id="badgeName" class="name"></div>
+  <p>Por aprender a cuidar, respetar y proteger a los animales de compañía.</p><b>🌟 ¡Cada cuidado cuenta!</b>
+ </div>
+ <button class="primary" onclick="downloadBadge()">⬇ Descargar mi insignia</button>
+ <button class="secondary" onclick="window.print()">Imprimir insignia</button>
+ <p id="saved" aria-live="polite"></p>
+ <button class="secondary" onclick="restart()">↻ Volver a jugar</button>
+</section>
+<footer>Recurso didáctico sobre tenencia responsable de animales de compañía.</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const challenges=[
+ {title:"Reto 1 · ¿Qué necesita para estar bien?",intro:"Selecciona todas las necesidades básicas de un animal de compañía.",hint:"Piensa en sus cuidados diarios y en la atención que requiere de profesionales.",type:"multi",
+  items:[["🥣","Alimentación adecuada",1],["💧","Agua limpia disponible",1],["🏠","Refugio seguro",1],["🧼","Higiene y limpieza",1],["🎾","Juego y actividad física",1],["⛓️","Mantenerlo atado y aislado",0]],
+  explain:"Un animal necesita alimentación, agua, refugio, higiene, actividad y atención veterinaria."},
+ {title:"Reto 2 · Detectives del cuidado",intro:"Lee cada situación y clasifícala como práctica responsable o inadecuada.",hint:"Una práctica responsable protege el bienestar animal y respeta a la comunidad.",type:"classify",
+  items:[["💧","Dejar agua limpia disponible todos los días.",1,"El agua fresca es indispensable."],["🚫","Abandonar al animal cuando la familia ya no puede cuidarlo.",0,"El abandono no es una solución responsable."],["🧹","Recoger las excretas durante los paseos.",1,"Ayuda a mantener limpios los espacios comunes."],["💉","Consultar al veterinario sobre vacunas y controles.",1,"Los cuidados veterinarios deben orientarse por profesionales."],["😟","Ignorar señales de dolor o enfermedad.",0,"Las señales de dolor requieren atención."]]},
+ {title:"Reto 3 · ¿Qué harías tú?",intro:"Lee cada situación y elige la respuesta más responsable.",hint:"Protege al animal y solicita ayuda adulta o profesional cuando sea necesario.",type:"scenarios",
+  items:[["🐕","Un perro deja de comer y parece decaído. ¿Qué haces?",["Esperar indefinidamente.","Avisar a un adulto y consultar al veterinario.","Darle cualquier medicamento."],1,"Es importante buscar ayuda adulta y atención veterinaria; no automedicar."],["🐈","Una familia quiere evitar camadas no planificadas. ¿Qué puede hacer?",["Consultar al veterinario sobre esterilización.","Abandonar al animal.","Dejar de alimentarlo."],0,"La esterilización debe consultarse con profesionales veterinarios."],["🏘️","Durante un paseo, el animal hace sus necesidades en el espacio público. ¿Qué corresponde?",["Dejarlo allí.","Cubrirlo con hojas.","Recoger las excretas y disponerlas adecuadamente."],2,"Recoger las excretas es una acción de responsabilidad ciudadana."]]},
+ {title:"Reto 4 · El compromiso del guardián",intro:"Selecciona las acciones que demuestran una tenencia responsable.",hint:"El compromiso incluye cuidado diario, respeto, prevención y corresponsabilidad.",type:"multi",
+  items:[["❤️","Tratar al animal con respeto y sin maltrato.",1],["🥣","Garantizar alimento y agua adecuados.",1],["🩺","Buscar atención veterinaria cuando la necesite.",1],["🧹","Recoger sus excretas y respetar los espacios comunes.",1],["📣","Compartir con mi familia lo aprendido.",1],["🚫","Abandonarlo si deja de ser conveniente.",0]],
+  explain:"Ser guardián significa asumir compromisos constantes y compartir el cuidado con la familia."}
+];
+let stage=0,sub=0,score=0,completed=0,locked=false,selected=new Set(),player="",multiAwarded=false;
+function start(){
+ player=$("playerName").value.trim();
+ if(!player){$("nameError").classList.remove("hidden");$("playerName").focus();return;}
+ $("nameError").classList.add("hidden");score=0;stage=0;sub=0;completed=0;locked=false;updateScore();
+ $("welcome").classList.add("hidden");$("finish").classList.add("hidden");$("game").classList.remove("hidden");render();
+}
+function render(){
+ const c=challenges[stage];selected.clear();locked=false;multiAwarded=false;
+ $("stageLabel").textContent=`Reto ${stage+1} de 4`;$("progress").textContent=`${completed} de 4 retos completados`;
+ $("fill").style.width=(completed/4*100)+"%";$("feedback").classList.add("hidden");
+ $("next").disabled=true;$("next").textContent="Continuar →";
+ let h=`<h2>${c.title}</h2><p>${c.intro}</p>`;
+ if(c.type==="multi"){
+  h+=`<div class="grid">${c.items.map((x,i)=>`<button type="button" class="choice" id="pick${i}" onclick="toggle(${i})"><span class="emoji">${x[0]}</span><span>${x[1]}</span></button>`).join("")}</div><button type="button" class="primary" onclick="checkMulti()">Comprobar selección</button>`;
+ }else if(c.type==="classify"){
+  h+=`<div class="scenario"><div class="hero-emoji">${c.items[sub][0]}</div><h3>${c.items[sub][1]}</h3><p>¿Es una práctica responsable o inadecuada?</p><div class="grid"><button type="button" class="choice success" onclick="answer(1)">✅<b>Responsable</b></button><button type="button" class="choice danger" onclick="answer(0)">⚠️<b>Inadecuada</b></button></div><p>Situación ${sub+1} de ${c.items.length}</p></div>`;
+ }else{
+  const x=c.items[sub];h+=`<div class="scenario"><div class="hero-emoji">${x[0]}</div><h3>${x[1]}</h3><div id="options">${x[2].map((o,i)=>`<button type="button" class="option" onclick="answer(${i})">${["A","B","C"][i]}. ${o}</button>`).join("")}</div><p>Situación ${sub+1} de ${c.items.length}</p></div>`;
+ }
+ $("challenge").innerHTML=h;
+}
+function toggle(i){if(locked)return;selected.has(i)?selected.delete(i):selected.add(i);$("pick"+i).classList.toggle("selected",selected.has(i));}
+function message(t,kind=""){const f=$("feedback");f.textContent=t;f.className="feedback "+kind;}
+function answer(i){
+ if(locked)return;
+ const c=challenges[stage],x=c.items[sub];
+ // La estructura de datos cambia entre retos:
+ // Reto 2 (clasificación): x[2] contiene 1 o 0.
+ // Reto 3 (situaciones): x[3] contiene el índice correcto de las opciones.
+ // En el reto 2, x[2] es una categoría: 1 = responsable y 0 = inadecuada.
+ // Los botones se muestran en el orden: responsable (0), inadecuada (1).
+ // En el reto 3, x[3] sí es directamente el índice de la opción correcta.
+ const isClassification = c.type==="classify";
+ const correctButtonIndex = isClassification
+   ? (Number(x[2])===1 ? 0 : 1)
+   : Number(x[3]);
+ const explanation = isClassification ? x[3] : x[4];
+ const chosenIndex=Number(i);
+ const correct = isClassification
+   ? chosenIndex===Number(x[2])
+   : chosenIndex===correctButtonIndex;
+ locked=true;
+ if(correct)awardPoints(5);
+ const buttons=$("challenge").querySelectorAll("button.choice,button.option");
+ buttons.forEach((b,index)=>{
+  b.disabled=true;
+  if(index===correctButtonIndex)b.classList.add("correct");
+  else b.classList.add("incorrect");
+ });
+ message((correct?"¡Muy bien! +5 puntos. ":"Aprendamos: ")+explanation+
+   (correct?" La opción correcta está en verde y la incorrecta en rojo.":" La opción correcta está en verde y la incorrecta en rojo."),
+   correct?"good":"bad");
+ $("next").disabled=false;
+ $("next").textContent=sub<c.items.length-1?"Siguiente situación →":"Completar reto";
+}
+function checkMulti(){
+ if(locked)return;
+ const c=challenges[stage],right=c.items.map((x,i)=>x[2]===1?i:-1).filter(i=>i>=0);
+ if(!selected.size){message("Selecciona una o varias opciones antes de comprobar.","bad");return;}
+ const correct=right.every(i=>selected.has(i))&&[...selected].every(i=>right.includes(i));
+ if(correct){
+  locked=true;awardPoints(10);completed=Math.max(completed,stage+1);
+  c.items.forEach((x,i)=>{const b=$("pick"+i);b.disabled=true;if(x[2]===1)b.classList.add("correct")});
+  message("¡Excelente! "+c.explain+" +10 puntos.","good");$("next").disabled=false;
+ }else{
+  message("Hay alguna opción que debes revisar. Las necesidades correctas están marcadas en verde; puedes cambiar tu selección e intentarlo de nuevo.","bad");
+  c.items.forEach((x,i)=>{const b=$("pick"+i);if(x[2]===1)b.classList.add("correct");else if(selected.has(i))b.classList.add("incorrect")});
+  // allow another attempt while preserving ability to toggle.
+  c.items.forEach((x,i)=>{const b=$("pick"+i);if(x[2]===1)b.classList.remove("correct");if(selected.has(i)&&x[2]===0)b.classList.remove("incorrect")});
+ }
+}
+function next(){
+ if($("next").disabled)return;
+ const c=challenges[stage];
+ if(c.type!=="multi"&&sub<c.items.length-1){sub++;render();return;}
+ completed=Math.max(completed,stage+1);stage++;sub=0;
+ if(stage>=challenges.length){finish();return;}render();
+}
+function hint(){message(challenges[stage].hint);}
+function awardPoints(points){
+ score += points;
+ updateScore();
+}
+function updateScore(){$("score").textContent="⭐ "+score+" puntos";}
+function finish(){
+ $("game").classList.add("hidden");$("finish").classList.remove("hidden");
+ $("finalPoints").textContent=score+" puntos";$("congrats").textContent=`¡Felicitaciones, ${player}! Completaste los cuatro retos.`;
+ $("badgeName").textContent=player;
+}
+function downloadBadge(){
+ const safe=player.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9e8"/><stop offset="1" stop-color="#eaf5ff"/></linearGradient></defs><rect width="1000" height="700" rx="48" fill="url(#bg)"/><rect x="24" y="24" width="952" height="652" rx="38" fill="none" stroke="#e6b84e" stroke-width="12"/><text x="500" y="155" font-size="100" text-anchor="middle">🐾 🏅 🐾</text><text x="500" y="245" font-family="Arial,sans-serif" font-size="48" font-weight="bold" text-anchor="middle" fill="#245b78">GUARDIÁN/A DE HUELLAS</text><text x="500" y="320" font-family="Arial,sans-serif" font-size="38" text-anchor="middle" fill="#243447">Tenencia responsable de animales</text><text x="500" y="425" font-family="Arial,sans-serif" font-size="64" font-weight="bold" text-anchor="middle" fill="#245b78">${safe}</text><text x="500" y="505" font-family="Arial,sans-serif" font-size="27" text-anchor="middle" fill="#596875">Por aprender a cuidar, respetar y proteger</text><text x="500" y="545" font-family="Arial,sans-serif" font-size="27" text-anchor="middle" fill="#596875">a los animales de compañía.</text><text x="500" y="620" font-family="Arial,sans-serif" font-size="30" font-weight="bold" text-anchor="middle" fill="#a16c12">¡Cada cuidado cuenta! · ${score} puntos</text></svg>`;
+ const blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="Insignia_Guardian_de_Huellas.svg";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $("saved").textContent="Tu insignia se ha descargado. Puedes abrirla e imprimirla.";
+}
+function restart(){stage=0;sub=0;score=0;completed=0;locked=false;player="";updateScore();$("playerName").value="";$("finish").classList.add("hidden");$("welcome").classList.remove("hidden");$("fill").style.width="0%";}
+</script></body></html>
